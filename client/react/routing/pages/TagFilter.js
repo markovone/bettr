@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import Select from '../../ui/Select'
 import { Icon } from '../../ui/Icon'
 
 const FALLBACK_COLOR = '#7e7eff'
@@ -37,11 +38,12 @@ export default function TagFilter ()
     }
 
     const available = allTags.filter(tag => !selected.includes(tag.name))
+    const options = available.map(tag => ({ value: tag.name, label: tag.name }))
 
     return (
         <div className="tags">
-            <div className="tags__overflow">
-                <div className="tags__row">
+            <div className="tags__row">
+                <div className="tags__chips">
                     { selected.map(name => (
                         <button
                             key={ name }
@@ -54,24 +56,15 @@ export default function TagFilter ()
                             <Icon fragment="close" size={ 8 } style="black" />
                         </button>
                     )) }
-
-                    <div className="tags__select-wrap">
-                        <select
-                            className="tags__select"
-                            value=""
-                            onChange={ (e) => addTag(e.target.value) }
-                        >
-                            <option value="">{ selected.length ? 'Add tag' : 'All tags' }</option>
-                            { available.map(tag => (
-                                <option key={ tag.id } value={ tag.name }>
-                                    { tag.name } 
-                                    ✚
-                                </option>
-                            )) }
-                        </select>
-                        <Icon fragment="arrow-down" size={ 12 } />
-                    </div>
                 </div>
+
+                <Select
+                    optionIcon="plus"
+                    value={ null }
+                    options={ options }
+                    onChange={ (value) => addTag(value) }
+                    placeholder={ selected.length ? 'Add tag' : 'All tags' }
+                />
             </div>
         </div>
     )

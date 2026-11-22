@@ -1,0 +1,76 @@
+.select {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.select__control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0px 10px 0px 12px;
+    border: none;
+    border-radius: 8px;
+    color: var(--onColorPrimary300);
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--colorPrimary300);
+    cursor: pointer;
+
+    [class*="icon"] svg {
+        fill: var(--onColorPrimary300);
+    }
+
+    &:focus {
+        box-shadow: 0 0 0 2px var(--colorPrimary300);
+        outline: none;
+    }
+}
+
+.select__value {
+    white-space: nowrap;
+}
+
+.select__menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 100%;
+    padding: 4px 0;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    z-index: 100;
+}
+
+.select__option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    color: #000;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: var(--colorPrimary300);
+        outline: none;
+    }
+
+    [class*="icon"] {
+        flex: 0 0 auto;
+    }
+}
+
+.select__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
