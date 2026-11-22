@@ -4,6 +4,7 @@
 // @use 'colors';
 
 @use 'list';
+@use 'tags';
 @use 'calendar';
 @use 'editor';
 @use 'some-componenet' as someComponenet;
@@ -32,6 +33,25 @@ body {
     width: var(--layoutList);
     margin-top: var(--layoutTopIndent);
     padding: 0 var(--layoutGap);
+}
+
+.list-header {
+    gap: 12px;
+    margin-bottom: 8px;
+
+    h1 {
+        text-transform: uppercase;
+    }
+}
+
+.list-header__new {
+    flex: 0 0 auto;
+    // border-radius: 6px;
+    background-color: var(--colorPrimary500);
+
+    &[disabled] {
+        opacity: 0.5;
+    }
 }
 
 .layout-item {
@@ -139,6 +159,14 @@ style-classname-size
 
 [class*="icon-8"] {
     width: 8px; height: 8px;
+}
+
+[class*="icon-12"] {
+    width: 12px; height: 12px;
+}
+
+[class*="icon-14"] {
+    width: 14px; height: 14px;
 }
 
 [class*="icon-16"] {

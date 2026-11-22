@@ -22,6 +22,19 @@ export const schema = `
 
         PRIMARY KEY (item_id, parent_item_id)
     );
+
+    CREATE TABLE IF NOT EXISTS tag (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(100) NOT NULL UNIQUE,
+        color VARCHAR(7) NOT NULL DEFAULT '#7e7eff'
+    );
+
+    CREATE TABLE IF NOT EXISTS item_tag (
+        item_id INTEGER NOT NULL REFERENCES item(id) ON DELETE CASCADE,
+        tag_id  INTEGER NOT NULL REFERENCES tag(id)  ON DELETE CASCADE,
+
+        PRIMARY KEY (item_id, tag_id)
+    );
 `
 
 export const migrations = [

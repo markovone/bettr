@@ -2,9 +2,10 @@ export const collection = ({
     date = 'NOw',
     types = [], 
     tags = [],
+    defaultType = null,
 } = {}) => {
     return {
-        date, types, tags,
+        date, types, tags, defaultType,
     }
 }
 
@@ -21,19 +22,22 @@ export const collections = {
         label: 'projects',
         types: ['projects'] 
     },
-	'knowledge': { 
-        label: 'knowledge',
+	'library': { 
+        label: 'Library',
         types: ['document', 'note', 'link', 'video', 'image'],
         tags: ['all'],
+        defaultType: 'document',
     },
     'health': { 
         label: 'health',
         types: ['document', 'note', 'link', 'video', 'image'],
-        tags: ['health'] 
+        tags: ['health'],
+        defaultType: 'document',
     },
     'money': { 
         label: 'money',
         types: ['document', 'note', 'link', 'video', 'image'],
-        tags: ['money'] 
+        tags: ['money'],
+        defaultType: 'document',
     },
 }

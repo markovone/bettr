@@ -5,37 +5,123 @@ import { collections } from '../db/data-app.js'
 
 const api = express.Router()
 
-const selectCollectionItem = (collectionName='', itemId) => 
+const selectCollectionItem = (collectionName='', itemId, tags = null) => 
 {
 	const types = collections[collectionName].types
 
 	return {
 		text: `
-			SELECT
-				i.*,
-				t.name AS type
-			FROM item i
-			JOIN type t ON i.type_id = t.id
-			WHERE 
-				i.id = $2
-				OR 
-				t.name = ANY($1)
-			ORDER BY COALESCE(i.edited, i.created) DESC, i.id DESC
-			LIMIT 10
-		;`,
-		values: [ types, itemId ]
+			SELECT *
+			FROM (
+				(
+					SELECT i.*, t.name AS type
+					FROM item i
+					JOIN type t ON i.type_id = t.id
+					WHERE t.name = ANY($1)
+						AND i.id IS DISTINCT FROM $2
+						AND (
+							$3::text[] IS NULL
+							OR EXISTS (
+								SELECT 1
+								FROM item_tag it
+								JOIN tag tg ON it.tag_id = tg.id
+								WHERE it.item_id = i.id AND tg.name = ANY($3)
+							)
+						)
+					ORDER BY COALESCE(i.edited, i.created) DESC, i.id DESC
+					LIMIT 5
+				)
+				UNION ALL
+				(
+					SELECT i.*, t.name AS type
+					FROM item i
+					JOIN type t ON i.type_id = t.id
+					WHERE i.id = $2
+				)
+			) AS combined
+			ORDER BY COALESCE(edited, created) DESC, id DESC
+		`,
+		values: [ types, itemId, tags ]
 	}
 }
 
 
-api.get('/api/collection/:collection_name?/:item_id?', async (req, res) => {
-	
-    const { collection_name, item_id } = req.params
-    const query = selectCollectionItem(collection_name, item_id)
+api.get('/api/tags', async (req, res) => {
+	try {
+		const { rows } = await queryDb({
+			text: 'SELECT id, name, color FROM tag ORDER BY name'
+		})
 
-    queryDb(query).then(rows => {
-        res.json(rows.rows)
-    })
+		res.json(rows)
+	}
+	catch (error) {
+		res.status(500).json({ error: error.message })
+	}
+})
+
+
+api.get('/api/collection/:collection_name?/:item_id?', async (req, res) => {
+	try {
+		const { collection_name, item_id } = req.params
+		const rawTags = req.query.tags
+		const tags = rawTags
+			? String(rawTags).split(',').map(t => t.trim()).filter(Boolean)
+			: null
+
+		const query = selectCollectionItem(collection_name, item_id, tags && tags.length ? tags : null)
+
+		const rows = await queryDb(query)
+
+		res.json(rows.rows)
+	}
+	catch (error) {
+		res.status(500).json({ error: error.message })
+	}
+})
+
+
+const emptyTree = JSON.stringify([
+	{ type: 'paragraph', children: [{ text: '' }] }
+])
+
+api.post('/api/collection/:collection_name', async (req, res) => {
+	try {
+		const { collection_name } = req.params
+		const collection = collections[collection_name]
+
+		if (!collection) {
+			return res.status(404).json({ error: 'Unknown collection' })
+		}
+
+		const typeName = collection.defaultType
+
+		if (!typeName) {
+			return res.status(400).json({ error: 'No default type for this collection' })
+		}
+
+		const typeResult = await queryDb({
+			text: 'SELECT id FROM type WHERE name = $1',
+			values: [ typeName ]
+		})
+
+		if (!typeResult.rows.length) {
+			return res.status(400).json({ error: `Unknown type: ${ typeName }` })
+		}
+
+		const inserted = await queryDb({
+			text: `
+				INSERT INTO item (type_id, title, tree)
+				VALUES ($1, '', $2)
+				RETURNING id
+			`,
+			values: [ typeResult.rows[0].id, emptyTree ]
+		})
+
+		res.status(201).json({ id: inserted.rows[0].id })
+	}
+	catch (error) {
+		res.status(500).json({ error: error.message })
+	}
 })
 
 

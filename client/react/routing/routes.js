@@ -4,7 +4,7 @@ import * as pages from './pages'
 import { collections } from '../../../server/src/db/data-app.js'
 
 
-export const categories = [ 'tasks', 'projects', 'knowledge', 'health', 'money' ]
+export const categories = [ 'tasks', 'projects', 'library', 'health', 'money' ]
 
 // Componenets must be exported as default
 // If Component is imported somewhere in the bundle, it wont get code-splited
@@ -28,14 +28,17 @@ async function loader ({ params, request })
 		throw new Response("Not Found", { status: 404 });
 	}
 
+	const tags = new URL(request.url).searchParams.get('tags') || ''
+
 	const url = '/api/collection' 
 		+ (collection_name ? `/${collection_name}` : '') 
 		+ (item_id ? `/${item_id}` : '')
+		+ (tags ? `?tags=${ encodeURIComponent(tags) }` : '')
 
 	const res = await fetch(url)
 	const resJson = await res.json()
 
-	// console.log('loader', { params, request, resJson })
+	console.log('loader', { tags})
 
 	return resJson
 }

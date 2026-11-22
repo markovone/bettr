@@ -23,6 +23,7 @@ export default function ({ urlParams, data })
                     name="title"
                     placeholder="Title"
                     value={ title }
+                    autoFocus={ Boolean(data?.id) && !title }
                     onChange={ (e) => setTitle(e.target.value) }
                 />
             

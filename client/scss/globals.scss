@@ -1,6 +1,8 @@
 :root {
-  --colorPrimary500: #7e7eff;
-  --colorPrimary300: #b0b0fc8f;
+  --colorPrimary500: #8080ff;
+  --colorPrimary400: #B8BDFF;
+  --colorPrimary300: #E5E7FF;
+  --onColorPrimary300: #42469F;
   --colorGreen500: #1EAF77;
 
   --heightTopHeader: 32px;
@@ -32,11 +34,11 @@ a {
 
 h1, h2 {
     font-weight: 700;
-    font-size: 28px;
+    font-size: 32px;
 }
 
 h1 {
-    text-transform: uppercase;
+    // text-transform: uppercase;
 }
 
 
