@@ -40,4 +40,9 @@ export const collections = {
         tags: ['money'],
         defaultType: 'document',
     },
+    'settings': {
+        label: 'Settings',
+        types: ['component'],
+        itemSlugs: { component: 'tags' },
+    },
 }

@@ -34,3 +34,54 @@
         white-space: nowrap;
     }
 }
+
+.tags-settings__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.tags-settings__tag {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: #000;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.tags-settings__form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tags-settings__input {
+    width: 120px; height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--colorPrimary400);
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    font-family: inherit;
+    font-size: 12px;
+
+    &:focus {
+        border-color: var(--colorPrimary500);
+        box-shadow: 0 0 0 2px var(--colorPrimary300);
+    }
+}
+
+.tags-settings__submit {
+    flex: 0 0 auto;
+}
+
+.tags-settings__error {
+    margin-top: 8px;
+    color: #d32f2f;
+    font-size: 12px;
+}

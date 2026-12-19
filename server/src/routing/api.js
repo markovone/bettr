@@ -46,6 +46,23 @@ const selectCollectionItem = (collectionName='', itemId, tags = null) =>
 }
 
 
+const TAG_COLORS = [
+	'#f9e79f',
+	'#a9dfbf',
+	'#aed6f1',
+	'#d7bde2',
+	'#f5cba7',
+	'#f5b7b1',
+	'#a3e4d7',
+	'#d5f5e3',
+	'#fdebd0',
+	'#e8daef',
+]
+
+const randomTagColor = () =>
+	TAG_COLORS[Math.floor(Math.random() * TAG_COLORS.length)]
+
+
 api.get('/api/tags', async (req, res) => {
 	try {
 		const { rows } = await queryDb({
@@ -55,6 +72,39 @@ api.get('/api/tags', async (req, res) => {
 		res.json(rows)
 	}
 	catch (error) {
+		res.status(500).json({ error: error.message })
+	}
+})
+
+
+api.post('/api/tags', async (req, res) => {
+	try {
+		const name = String(req.body?.name ?? '').trim()
+
+		if (!name) {
+			return res.status(400).json({ error: 'Tag name is required' })
+		}
+
+		if (name.length > 100) {
+			return res.status(400).json({ error: 'Tag name is too long' })
+		}
+
+		const { rows } = await queryDb({
+			text: `
+				INSERT INTO tag (name, color)
+				VALUES ($1, $2)
+				RETURNING id, name, color
+			`,
+			values: [ name, randomTagColor() ]
+		})
+
+		res.status(201).json(rows[0])
+	}
+	catch (error) {
+		if (error.code === '23505') {
+			return res.status(409).json({ error: 'Tag already exists' })
+		}
+
 		res.status(500).json({ error: error.message })
 	}
 })

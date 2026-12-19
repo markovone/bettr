@@ -1,7 +1,8 @@
 import { useLoaderData, useParams } from 'react-router'
 import CollectionList from './CollectionList'
-import CollectionItem from './CollectionItem'
+import CollectionItemEditable from './CollectionItemEditable'
 import TagFilter from './TagFilter'
+import { itemComponents } from './itemComponents'
 import { Icon } from '../../ui/Icon'
 import { collections } from '../../../../server/src/db/data-app.js'
 
@@ -9,28 +10,42 @@ export default function ()
 {
     const urlParams = useParams()
     const data = useLoaderData()
-    const itemData = data.find(item => item.id === parseInt(urlParams.item_id))
     const collection = collections[urlParams.collection_name]
+    const numericId = /^\d+$/.test(urlParams.item_id ?? '')
+        ? parseInt(urlParams.item_id)
+        : null
+    const slugType = Object.keys(collection?.itemSlugs || {})
+        .find(type => collection.itemSlugs[type] === urlParams.item_id)
+    const itemData = data.find(item =>
+        numericId ? item.id === numericId : item.type === slugType
+    )
+    const slug = numericId
+        ? collection?.itemSlugs?.[itemData?.type]
+        : urlParams.item_id
+        
+    const ItemComponent = slug ? itemComponents[slug] : null
 
     return(
         <>
-            <div className="layout-list">
+            <div className="layout-collection">
                 <div className="list-header c-flex-r">
-                    <button
-                        type="button"
-                        className="button--new list-header__new"
-                        aria-label="New item"
-                        title="New item"
-                    >
-                        <Icon fragment="plus" size={ 14 } style="white" />
-                    </button>
+                    { collection?.defaultType && (
+                        <button
+                            type="button"
+                            className="button--new list-header__new"
+                            aria-label="New item"
+                            title="New item"
+                        >
+                            <Icon fragment="plus" size={ 14 } style="white" />
+                        </button>
+                    ) }
 
                     <h1>
                         { collection?.label || urlParams.collection_name }
                     </h1>
                 </div>
 
-                <TagFilter />
+                { collection?.tags?.length ? <TagFilter /> : null }
 
                 <CollectionList data={ data } />
 
@@ -38,11 +53,18 @@ export default function ()
 
             <div className="layout-item">
 
-                <CollectionItem 
-                    key={ itemData?.id }  
-                    data={ itemData }
-                    urlParams={ urlParams }
-                />
+                { ItemComponent
+                    ? <ItemComponent
+                        key={ itemData?.id }
+                        data={ itemData }
+                        urlParams={ urlParams }
+                    />
+                    : <CollectionItemEditable
+                        key={ itemData?.id }
+                        data={ itemData }
+                        urlParams={ urlParams }
+                    />
+                }
 
             </div>
         </>

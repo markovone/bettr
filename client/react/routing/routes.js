@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react'
 import Root from './pages/Root'
 import * as pages from './pages'
 import { collections } from '../../../server/src/db/data-app.js'
@@ -6,9 +5,9 @@ import { collections } from '../../../server/src/db/data-app.js'
 
 export const categories = [ 'tasks', 'projects', 'library', 'health', 'money' ]
 
-// Componenets must be exported as default
 // If Component is imported somewhere in the bundle, it wont get code-splited
-const AsyncComponent = lazy(() => import('./pages/Projects/index.js'))
+// const AsyncComponent = lazy(() => import('./pages/Projects/index.js'))
+
 
 function Fallback()
 {
@@ -28,11 +27,12 @@ async function loader ({ params, request })
 		throw new Response("Not Found", { status: 404 });
 	}
 
+	const numericItemId = /^\d+$/.test(item_id ?? '') ? item_id : null
 	const tags = new URL(request.url).searchParams.get('tags') || ''
 
 	const url = '/api/collection' 
 		+ (collection_name ? `/${collection_name}` : '') 
-		+ (item_id ? `/${item_id}` : '')
+		+ (numericItemId ? `/${numericItemId}` : '')
 		+ (tags ? `?tags=${ encodeURIComponent(tags) }` : '')
 
 	const res = await fetch(url)

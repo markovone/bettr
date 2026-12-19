@@ -1,10 +1,19 @@
 import { NavLink } from 'react-router'
 import { useParams } from 'react-router'
+import { collections } from '../../../../server/src/db/data-app.js'
 
 export default function ({ data })
 {
 
     const urlParams = useParams()
+    const collectionName = urlParams.collection_name || ''
+    const collection = collections[collectionName]
+
+    const getPath = (item) => {
+        const slug = collection?.itemSlugs?.[item.type]
+
+        return `/${ collectionName }/${ slug || item.id }`
+    }
 
     return(
         <div className="list">
@@ -16,7 +25,7 @@ export default function ({ data })
                     >
                         <NavLink
                             className="list__item__title"
-                            to={ `/${urlParams.collection_name}/${item.id}` }
+                            to={ getPath(item) }
                         >
                             { item.title || 'Untitled' }
                         </NavLink>

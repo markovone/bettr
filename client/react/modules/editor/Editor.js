@@ -1,5 +1,5 @@
 import { useMemo, useCallback } from 'react'
-import { createEditor, Editor as SlateEditor } from 'slate'
+import { createEditor } from 'slate'
 import { Slate, Editable, withReact } from 'slate-react'
 import { renderElement, renderLeaf } from './renderers'
 import { withLinks } from './plugins/withLinks'

@@ -14,6 +14,10 @@ export default function()
             </header>
 
             <div className="toolbar__main c-flex-r-e">
+                <NavLink to="/settings" aria-label="Settings" title="Settings">
+                    <Icon fragment="settings" size={ 16 } />
+                </NavLink>
+
                 <Icon fragment="search" size={ 16 } />
             </div>
 
