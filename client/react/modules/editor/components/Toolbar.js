@@ -1,9 +1,11 @@
 import { useSlate } from 'slate-react'
-import { toggleMark, isMarkActive, toggleBlock, isBlockActive, isLinkActive, wrapLink, unwrapLink, toggleList, isListActive } from '../utils'
+import { toggleMark, isMarkActive, toggleBlock, isBlockActive, isLinkActive, getLinkPopupData, toggleList, isListActive } from '../utils'
+import { useLinkPopup } from '../LinkPopupContext'
 import HeadingSelector from './HeadingSelector'
 
 export default function Toolbar() {
     const editor = useSlate()
+    const { setLinkPopup } = useLinkPopup()
 
     const handleBoldClick = (event) => {
         event.preventDefault()
@@ -28,24 +30,10 @@ export default function Toolbar() {
     const handleLinkClick = (event) => {
         event.preventDefault()
 
-        const { selection } = editor
+        const popupData = getLinkPopupData(editor)
 
-        // Don't allow link creation with no text selected
-        // if (selection && Range.isCollapsed(selection) && !isLinkActive(editor)) {
-        //     return
-        // }
-
-        // If already in a link, unwrap it
-        if (isLinkActive(editor)) {
-            unwrapLink(editor)
-            return
-        }
-
-        // Prompt for URL and wrap selection
-        const url = window.prompt('Enter the URL:')
-
-        if (url) {
-            wrapLink(editor, url)
+        if (popupData) {
+            setLinkPopup(popupData)
         }
     }
 

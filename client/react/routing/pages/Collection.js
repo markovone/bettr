@@ -51,22 +51,23 @@ export default function ()
 
             </div>
 
-            <div className="layout-item">
-
-                { ItemComponent
-                    ? <ItemComponent
+            { ItemComponent
+                ? (
+                    <div className="layout-item" key={ itemData?.id }>
+                        <ItemComponent
+                            data={ itemData }
+                            urlParams={ urlParams }
+                        />
+                    </div>
+                )
+                : (
+                    <CollectionItemEditable
                         key={ itemData?.id }
                         data={ itemData }
                         urlParams={ urlParams }
                     />
-                    : <CollectionItemEditable
-                        key={ itemData?.id }
-                        data={ itemData }
-                        urlParams={ urlParams }
-                    />
-                }
-
-            </div>
+                )
+            }
         </>
     )
 }

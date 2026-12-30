@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import Editor from '../../modules/editor/Editor'
+import Editor, { EditorProvider } from '../../modules/editor/Editor'
+import Toolbar from '../../modules/editor/components/Toolbar'
 import { useSave } from '../actions'
 
 export default function CollectionItemEditable ({ urlParams, data })
@@ -15,38 +16,38 @@ export default function CollectionItemEditable ({ urlParams, data })
 	const saveItem = useSave()
 
     return(
-        <div className="flex-r">
-            <div className="collection-item">
-                { data?.id && (
-                    <input
-                        className="collection-item__title"
-                        type="text"
-                        name="title"
-                        placeholder="Title"
-                        value={ title }
-                        autoFocus={ !title }
-                        onChange={ (e) => setTitle(e.target.value) }
-                    />
-                ) }
+        <EditorProvider initialValue={ initialValue } onChange={ setTree }>
+            <div className="layout-item">
+                <div className="collection-item">
+                    { data?.id && (
+                        <input
+                            className="collection-item__title"
+                            type="text"
+                            name="title"
+                            placeholder="Title"
+                            value={ title }
+                            autoFocus={ !title }
+                            onChange={ (e) => setTitle(e.target.value) }
+                        />
+                    ) }
 
-                <div className="collection-item__body">
-                    <Editor
-                        placeholder="Type something"
-                        initialValue={ initialValue }
-                        onChange={ setTree }
-                    />
+                    <div className="collection-item__body">
+                        <Editor />
+                    </div>
                 </div>
             </div>
 
-            { data?.id && (
-                <div className="collection-item__toolbar">
+            <div className="collection-item__toolbar">
+                { data?.id && (
                     <button 
                         className="button--" 
                         onClick={ () => saveItem(`/api/collection/${urlParams.collection_name}/${urlParams.item_id}`, { id: data?.id, title, tree }) }>
                         Save
                     </button>
-                </div>
-            ) }
-        </div>
+                ) }
+
+                <Toolbar />
+            </div>
+        </EditorProvider>
     )
 }

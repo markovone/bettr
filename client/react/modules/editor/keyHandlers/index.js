@@ -1,6 +1,7 @@
 import { handleListTab } from './handleListTab'
 import { handleListEnter } from './handleListEnter'
 import { handleListBackspace } from './handleListBackspace'
+import { handleHeadingEnter } from './handleHeadingEnter'
 
 
 /**
@@ -13,8 +14,16 @@ export const handleKeyDown = (editor, event) => {
 		}
 	}
 
-	if (event.key === 'Enter') {
+	// Plain Enter only — Shift+Enter is Slate's soft break (insertLineBreak)
+	const isPlainEnter = event.key === 'Enter'
+		&& !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey
+
+	if (isPlainEnter) {
 		if (handleListEnter(editor, event)) {
+			return
+		}
+
+		if (handleHeadingEnter(editor, event)) {
 			return
 		}
 	}
@@ -27,4 +36,4 @@ export const handleKeyDown = (editor, event) => {
 }
 
 // Export individual handlers for direct use if needed
-export { handleListTab, handleListEnter, handleListBackspace }
+export { handleListTab, handleListEnter, handleListBackspace, handleHeadingEnter }

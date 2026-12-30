@@ -18,7 +18,6 @@ export const renderElement = (props) => {
             return <Paragraph {...props} />
         case 'code-block':
             return <CodeBlock {...props} />
-        case 'heading-1':
         case 'heading-2':
         case 'heading-3':
         case 'heading-4':

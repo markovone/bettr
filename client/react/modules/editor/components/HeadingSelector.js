@@ -1,4 +1,4 @@
-import { useSlate } from 'slate-react'
+import { useSlate, ReactEditor } from 'slate-react'
 import { getCurrentBlockType, setBlockType } from '../utils'
 
 export default function HeadingSelector() {
@@ -9,6 +9,7 @@ export default function HeadingSelector() {
 		event.preventDefault()
 		const blockType = event.target.value
 		setBlockType(editor, blockType)
+		ReactEditor.focus(editor)
 	}
 
 	return (
@@ -18,7 +19,6 @@ export default function HeadingSelector() {
 			className="editor-toolbar__select"
 		>
 			<option value="paragraph">Normal text</option>
-			<option value="heading-1">Heading 1</option>
 			<option value="heading-2">Heading 2</option>
 			<option value="heading-3">Heading 3</option>
 			<option value="heading-4">Heading 4</option>

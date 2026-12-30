@@ -14,7 +14,7 @@ export default function Link({ attributes, children, element }) {
 		href={element.url}
 		onMouseDown={handleMouseDown}
 		className="editor-link"
-		title={`${element.url} (Ctrl+Click to open)`}
+		title={ element.title || element.url }
 	>
 		{children}
 	</a>
